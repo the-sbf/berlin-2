@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wire — The Wall | Kula Revise History</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#151618;--card:#1E2024;--border:#2C2E34;--border2:#3C3E48;
+  --dim:#686C78;--mid:#9098A8;--light:#B8BCC8;--bright:#D8DCE8;--white:#F4F4F8;
+  --red:#D84040;--red-bg:rgba(216,64,64,.08);
+  --green:#40C870;--green-bg:rgba(64,200,112,.08);
+  --yellow:#E8C840;--yellow-bg:rgba(232,200,64,.08);
+  --blue:#4888D8;--blue-bg:rgba(72,136,216,.08);
+  --acc:#E8C840;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;background:var(--bg);color:var(--light);font-family:'Source Sans 3',sans-serif;line-height:1.7;overflow-x:hidden;}
+.c{max-width:640px;margin:0 auto;padding:1rem;}
+
+.hud{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(21,22,24,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:.5rem 1rem;}
+.hud-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.hud-rank{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);}
+.hud-xp-wrap{width:100px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-left:.6rem;}
+.hud-xp-bar{height:100%;background:var(--acc);border-radius:2px;transition:width .5s ease;}
+.hud-right{display:flex;align-items:center;gap:.8rem;}
+.hud-streak{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--dim);}.hud-streak.hot{color:var(--yellow);}.hud-streak.fire{color:var(--red);}
+.hud-xp{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);}
+.xp-pop{position:fixed;top:40%;left:50%;transform:translate(-50%,0);font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--green);pointer-events:none;z-index:200;animation:xpUp 1s ease-out forwards;}
+@keyframes xpUp{0%{opacity:1;transform:translate(-50%,0) scale(.8);}60%{opacity:1;transform:translate(-50%,-30px) scale(1.1);}100%{opacity:0;transform:translate(-50%,-50px) scale(.9);}}
+.lvl-up{position:fixed;inset:0;background:rgba(21,22,24,.95);display:flex;align-items:center;justify-content:center;z-index:300;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+.prog{display:flex;gap:.25rem;margin-bottom:1rem;padding-top:2rem;}.prog-dot{flex:1;height:3px;background:var(--border);border-radius:2px;}.prog-dot.done{background:var(--green);}.prog-dot.active{background:var(--acc);}.prog-dot.up{background:var(--border);}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem;}
+.card{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.4rem;margin-bottom:1rem;}.card p{font-size:1.15rem;line-height:1.8;color:var(--light);}.card p+p{margin-top:.7rem;}.card strong{color:var(--white);font-weight:600;}
+
+/* Ticker — defection counter */
+.ticker{margin:1rem 0;}
+.tick-row{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--border);}
+.tick-year{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--acc);min-width:3.5rem;font-weight:600;}
+.tick-bar-bg{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.tick-bar{height:100%;background:var(--red);border-radius:4px;transition:width 1s ease;}
+.tick-num{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--mid);min-width:5rem;text-align:right;}
+
+/* Timeline — overnight construction */
+.tl-step{display:flex;gap:.8rem;margin-bottom:.6rem;opacity:0;transform:translateY(8px);transition:all .4s ease;}
+.tl-step.vis{opacity:1;transform:translateY(0);}
+.tl-time{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--acc);min-width:4.5rem;text-align:right;padding-top:.2rem;flex-shrink:0;}
+.tl-body{flex:1;background:var(--card);border:1px solid var(--border);border-left:2px solid var(--acc);padding:.8rem 1rem;font-size:1rem;line-height:1.7;color:var(--light);}
+.tl-body strong{color:var(--white);}
+
+/* Escape scenario */
+.escape{background:var(--card);border:2px solid var(--red);padding:1.4rem;margin:1rem 0;}
+.escape-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;}
+.escape-scenario{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);line-height:1.6;margin-bottom:1rem;}
+.escape-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--light);padding:.8rem 1rem;margin-bottom:.4rem;font-size:1rem;line-height:1.5;cursor:pointer;transition:all .2s;}
+.escape-opt:hover:not(.lk){border-color:var(--red);color:var(--white);background:var(--red-bg);}
+.escape-opt.sel{border-color:var(--red);background:var(--red-bg);color:var(--white);}
+.escape-opt.lk{cursor:default;opacity:.8;}
+.escape-reveal{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--red);padding:.9rem 1rem;margin-top:.8rem;font-size:1rem;line-height:1.8;color:var(--light);}.escape-reveal strong{color:var(--white);}
+
+/* Source */
+.source{background:var(--card);border:1px solid var(--border);padding:1.3rem;margin:1rem 0;}
+.source-attr{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);margin-bottom:.5rem;line-height:1.5;}
+.source-text{font-family:'DM Serif Display',Georgia,serif;font-size:1.05rem;line-height:1.8;color:var(--bright);font-style:italic;border-left:2px solid var(--acc);padding-left:1rem;}
+
+/* Stats */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0;}
+.stat{background:var(--card);border:1px solid var(--border);padding:.8rem .5rem;text-align:center;}
+.stat-num{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(1.5rem,4vw,2rem);line-height:1;}
+.stat-num.warn{color:var(--red);}.stat-num.ok{color:var(--green);}.stat-num.neutral{color:var(--acc);}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:.3rem;}
+
+/* MCQ */
+.mcq-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .5rem;margin-bottom:.6rem;}
+.mcq-badge.understand{background:var(--green-bg);color:var(--green);}.mcq-badge.analyse{background:rgba(152,104,224,.1);color:#9868E0;}.mcq-badge.evaluate{background:var(--red-bg);color:var(--red);}
+.mcq-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);line-height:1.5;margin-bottom:.8rem;}
+.mcq-timer{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;}.mcq-timer-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}.mcq-timer-bar{height:100%;border-radius:3px;transition:width .25s linear;}.mcq-timer-bar.ok{background:var(--green);}.mcq-timer-bar.warn{background:var(--yellow);}.mcq-timer-bar.crit{background:var(--red);animation:tfl .4s ease infinite;}
+@keyframes tfl{50%{opacity:.4;}}
+.mcq-timer-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mid);min-width:2rem;text-align:right;}
+.mcq-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--light);padding:.8rem .9rem .8rem 2.4rem;margin-bottom:.4rem;font-size:1rem;line-height:1.5;cursor:pointer;transition:all .2s;position:relative;}
+.mcq-opt::before{content:attr(data-l);position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);font-weight:600;}
+.mcq-opt:hover:not(.lk){border-color:var(--acc);color:var(--white);}.mcq-opt.sel{border-color:var(--acc);background:var(--yellow-bg);color:var(--white);}
+.mcq-opt.cr{border-color:var(--green);background:var(--green-bg);color:var(--white);}.mcq-opt.cr::after{content:'✓';position:absolute;right:.8rem;top:50%;transform:translateY(-50%);color:var(--green);}
+.mcq-opt.wr{border-color:var(--red);background:var(--red-bg);color:var(--dim);text-decoration:line-through;}.mcq-opt.lk{cursor:default;}
+.mcq-fb{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--green);padding:.9rem 1rem;margin-top:.7rem;font-size:.95rem;line-height:1.7;color:var(--light);}.mcq-fb.wrong{border-left-color:var(--red);}.mcq-fb strong{color:var(--white);}
+.mcq-tip{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border);font-size:.82rem;color:var(--yellow);font-style:italic;}.mcq-tip::before{content:'⚡ EXAM TIP: ';font-style:normal;font-weight:600;}
+
+/* Source skill popup */
+.skill-popup{background:var(--card);border:2px solid var(--acc);padding:1.4rem;margin:1rem 0;}
+
+/* Terms */
+.terms-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mid);margin-top:1rem;margin-bottom:.4rem;}
+.terms-wrap{display:flex;flex-wrap:wrap;gap:.4rem;}
+.term-tag{background:var(--card);border:1px solid var(--border);padding:.35rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--acc);cursor:pointer;transition:all .2s;}.term-tag:hover{border-color:var(--acc);background:var(--yellow-bg);}.term-tag::after{content:' ⓘ';font-size:.6rem;opacity:.5;}
+.term-def{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--acc);padding:.8rem 1rem;margin-top:.5rem;font-size:.95rem;line-height:1.7;color:var(--light);display:none;}.term-def.vis{display:block;animation:tIn .3s ease;}.term-def strong{color:var(--white);}
+@keyframes tIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+
+.btn-p{display:inline-block;background:var(--acc);color:var(--bg);border:none;padding:.7rem 1.5rem;font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;}.btn-p:hover{filter:brightness(1.1);transform:translateY(-1px);}.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-s{display:inline-block;background:transparent;color:var(--dim);border:1px solid var(--border);padding:.6rem 1.2rem;font-size:.85rem;cursor:pointer;transition:all .2s;}.btn-s:hover{color:var(--white);border-color:var(--mid);}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;}
+.end-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0;}.end-sc{background:var(--card);border:1px solid var(--border);padding:.8rem .4rem;text-align:center;}.end-sc-num{font-family:'DM Serif Display',Georgia,serif;font-size:1.8rem;color:var(--white);}.end-sc-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-top:.2rem;}
+
+@media(max-width:500px){
+  .c{padding:.7rem;}
+  .stat-row{gap:.3rem;}
+  .stat{padding:.6rem .3rem;}
+  .stat-num{font-size:1.3rem;}
+  .stat-label{font-size:.45rem;}
+  .tick-row{gap:.4rem;}
+  .tick-year{font-size:.7rem;min-width:2.8rem;}
+  .tick-num{font-size:.7rem;min-width:4rem;}
+  .tl-step{gap:.5rem;}
+  .tl-time{font-size:.65rem;min-width:3.5rem;}
+  .tl-body{padding:.6rem .8rem;font-size:.92rem;}
+  .escape{padding:1rem;}
+  .escape-scenario{font-size:1rem;}
+  .escape-opt{padding:.7rem .8rem;font-size:.92rem;}
+  .mcq-opt{padding:.7rem .8rem .7rem 2.2rem;font-size:.92rem;}
+  .source{padding:1rem;}
+  .source-text{font-size:.95rem;padding-left:.8rem;}
+  .card p{font-size:1.05rem;}
+  .skill-popup{padding:1rem;}
+}
+</style>
+</head>
+<body>
+<div id="hud-el"></div>
+<div class="c" id="app"></div>
+<script>
+var LVLS=[{name:'RECRUIT',xp:0},{name:'ANALYST',xp:40},{name:'AGENT',xp:100},{name:'OPERATIVE',xp:180},{name:'DIRECTOR',xp:280}];
+var params=new URLSearchParams(window.location.search);
+var xp=parseInt(params.get('xp'))||0,streak=parseInt(params.get('streak'))||0,bestStreak=Math.max(streak,parseInt(params.get('best'))||0),lvl=parseInt(params.get('lvl'))||0,lvlShown=lvl;
+var app=document.getElementById('app'),hudEl=document.getElementById('hud-el');
+
+var SOURCE_TIPS={EXTRACT:'This question tests whether you can find specific information IN the source. Don\'t add your own knowledge — just use what the source says.',INTERPRET:'This question tests whether you can explain the MESSAGE behind the source. Don\'t just repeat what it says — explain what the author means and why they chose those words.',EVALUATE:'This question tests whether you can JUDGE the source. Use the formula: Origin (who, when) → Purpose (why?) → Limitation (what is missing or distorted?). Always say what it IS useful for.',COMPARE:'This question tests whether you can explain HOW and WHY two sources differ. Show the contrast and explain it using their different origins, audiences, and purposes.'};
+
+var SEQ=[
+  {type:'intro'},
+  {type:'recall'}, // Quick recall from Part 1
+  {type:'content',label:'THE 1950s · TENSION BUILDS',body:'<p>After the Blockade failed, Berlin remained divided — but travel between East and West was still relatively easy. East Germans could cross into West Berlin, see the shops full of goods, the prosperity, the freedom — and compare it to life under communism.</p><p>In <strong>1953</strong>, East German workers rose up against the government after an increase in work schedules. Within days, almost <strong>1 million East Germans</strong> joined the protests. Soviet tanks crushed the uprising — but the message was clear: people were unhappy.</p><p>And increasingly, they were voting with their feet.</p>',terms:[{t:'1953 uprising',d:'East German workers protested against increased work quotas. Nearly 1 million joined. Soviet tanks crushed it — but it revealed deep dissatisfaction with the communist regime.'},{t:'brain drain',d:'The loss of skilled, educated workers who flee to another country. East Germany lost doctors, engineers, teachers, and young professionals throughout the 1950s.'}]},
+  {type:'ticker'}, // Defection numbers mounting
+  {type:'mcq',badge:'understand',time:25,question:'Why was the brain drain from East to West Germany an existential crisis for the communist state?',options:['It reduced the East German military\'s ability to defend against a potential Western invasion by depleting the pool of conscription-age men','It was primarily embarrassing for East German propaganda but had little real economic impact since the country had surplus workers','The people leaving were disproportionately skilled professionals — doctors, engineers, teachers — whose departure hollowed out the economy and made the system visibly fail','It created overcrowding in West Berlin that threatened to destabilise the Western sectors and turn public opinion against the Allied presence'],c:2,fb:'Option A focuses on military when the crisis was economic and political. Option B drastically underestimates the damage. Option D inverts the problem — the West welcomed the workers. <strong>When your best-educated citizens choose to leave, it is the most devastating verdict on your system imaginable.</strong> It proved, visibly, that communism could not compete.',tip:'The brain drain is essential context for WHY the Wall was built. Without it, the Wall looks like random aggression. With it, it looks like desperation.'},
+  {type:'source',id:'srcC',attr:'SOURCE C: Walter Ulbricht, leader of East Germany, at a press conference, 15 June 1961. Two months before the Wall was built.',text:'"Nobody has the intention of building a wall."',qs:[
+    {level:'INTERPRET · 3 MARKS',q:'Ulbricht said "Nobody has the intention of building a wall" two months before ordering exactly that. What does this statement reveal about how the East German government communicated with its people?',o:['It shows that Ulbricht genuinely changed his mind about the Wall between June and August 1961, making the decision only at the last minute under pressure from Moscow','It reveals that the East German government was prepared to deliberately mislead its own citizens to prevent a mass exodus before the border could be sealed — strategic deception was a tool of governance','It demonstrates that Ulbricht opposed the Wall but was overruled by Khrushchev, making the Soviet leader solely responsible for the decision to divide Berlin','It suggests that journalists misquoted Ulbricht and he was actually referring to a different construction project unrelated to the Berlin border'],c:1,fb:'Options A and C try to excuse the lie. Option D denies the historical record. <strong>This is one of the most famous lies of the Cold War.</strong> Ulbricht knew the Wall was coming — he lied to prevent panic and mass flight before the border was sealed. The gap between his words and his actions reveals how authoritarian states manage information.',tip:'When a source contradicts what actually happened, that contradiction IS the evidence. Don\'t dismiss the source — use the gap between word and action to analyse how the state operated.'},
+    {level:'EVALUATE · 6 MARKS',q:'A historian finds Source C. How useful is a statement that is a known lie?',o:['It has no historical value whatsoever because it is factually false — historians should only use sources that contain accurate information about what actually happened','It is extremely useful precisely because the lie reveals the East German government\'s methods — the fact that Ulbricht needed to deny the Wall shows he knew it would be seen as an admission of failure, and the deception reveals how the state managed information','It is only useful for studying Ulbricht\'s personal psychology and character, but tells us nothing broader about East German politics, propaganda methods, or Cold War dynamics','It is reliable as evidence that the Wall was never officially planned by the East German government and was instead an improvised response to an unexpected crisis in August 1961'],c:1,fb:'Option A makes the fundamental error of thinking sources must be truthful to be useful — <strong>lies are some of the most valuable sources in history</strong>. Option C is too narrow. Option D takes the lie at face value. <strong>WHY someone lies tells you more than what they say.</strong> Ulbricht denied the Wall because he knew it would be seen as an admission that people were desperate to leave.',tip:'A lie is not useless — it is evidence of what the person NEEDED to conceal. Always ask: why did they need to say this? What does the deception reveal about their situation?'}
+  ]},
+  {type:'overnight'}, // Progressive reveal of Wall construction
+  {type:'escape'}, // Human scenario
+  {type:'stats_wall'}, // The Wall in numbers
+  {type:'source',id:'srcD',attr:'SOURCE D: United States Information Agency, official guidance to all overseas American embassies, August 1961.',text:'"The Wall is an open, embarrassing symbol of Communist failure — of Communist inability to compete with the way of life which democracy, diversity and free choice have made possible in West Berlin."',qs:[
+    {level:'EXTRACT · 2 MARKS',q:'According to Source D, what does the Wall symbolise?',o:['That the Western allies had failed to defend East Berliners by allowing the border to be sealed without any military intervention from NATO forces','That the communist system had failed to compete with the democratic, free-market way of life in West Berlin — the Wall was an admission of that inability rather than a demonstration of strength','That nuclear weapons had made direct confrontation too dangerous, forcing both sides to accept the permanent division of Berlin as an unavoidable political reality','That the United States was preparing a military operation to tear down the Wall but needed to coordinate with its overseas embassies before taking action'],c:1,fb:'The source\'s key phrase is "symbol of Communist failure." The US government framed the Wall not as a threat but as evidence that communism could not win willing support. This framing was sent to every American embassy to shape the global propaganda message.'},
+    {level:'COMPARE · 4 MARKS',q:'Compare Source C (Ulbricht, June 1961) and Source D (US government, August 1961). How do they differ in their framing of the Wall?',o:['Both sources actually agree that the Wall was a necessary response to instability — they only differ on whether the timing was appropriate and who should take responsibility for the decision','Ulbricht denies the Wall is coming, presenting his government as having no hostile intentions, while Source D frames the Wall as proof that communism has failed — one source conceals the plan, the other exposes what it reveals','Source C is more historically accurate because Ulbricht was directly involved in the decision-making, while the American source was a distant propaganda exercise with no access to classified East German documents','Both sources are equally unreliable Cold War propaganda pieces and cannot be meaningfully compared because they represent opposing ideological positions rather than any form of objective historical analysis'],c:1,fb:'Option A invents agreement that does not exist. Option C confuses involvement with honesty — Ulbricht had every reason to lie. Option D dismisses both sources, which always loses marks. <strong>The contrast IS the evidence:</strong> Ulbricht conceals, the US exposes. Together they show how both sides weaponised the Wall for propaganda — with opposite strategies.',tip:'When comparing sources, explain WHY they differ. Ulbricht speaks to his own citizens to prevent panic before the Wall goes up. The US communicates to embassies to shape global opinion after it goes up. Origin and purpose explain the difference.'}
+  ]},
+  {type:'mcq',badge:'analyse',time:25,question:'The Berlin Wall was described by the East German government as an "Anti-Fascist Protection Rampart." What does this name reveal?',options:['It accurately describes the Wall\'s purpose — protecting East Germans from Western fascist movements that were genuinely threatening their safety and political system','It reveals the government\'s need to frame a structure that imprisoned its own citizens as a structure that protected them — the name itself is propaganda, designed to reverse the reality of what the Wall represented','It shows that the Wall was primarily a military installation built to defend against a potential Western invasion rather than to prevent East Germans from leaving','It indicates that the East German government sincerely believed Western capitalism was a form of fascism and the Wall was a genuine ideological defence against dangerous ideas'],c:1,fb:'Option A takes the propaganda at face value. Option C misidentifies the primary purpose. Option D confuses the regime\'s rhetoric with its actual motivation. <strong>The name is the propaganda.</strong> A wall that stops your own people from leaving is a prison wall. Calling it "protection" inverts the reality — and that inversion IS the source analysis skill the exam tests.',tip:'When analysing propaganda, always ask: "What is the gap between the name/description and the reality?" That gap is where the analysis lives.'},
+  {type:'content',label:'LIFE WITH THE WALL · 1961–1989',body:'<p>The Wall stood for <strong>28 years</strong>. Families were separated overnight. People who had walked to work across the border woke up to find their route blocked by barbed wire, then concrete, then guard towers with shoot-to-kill orders.</p><p>The Wall became the most powerful symbol of the Cold War — a <strong>physical manifestation of the Iron Curtain</strong> that Churchill had described in 1946. It proved, in concrete and barbed wire, that the communist system could only survive by <strong>preventing its people from leaving</strong>.</p><p>For the West, the Wall was a propaganda gift. Every escape attempt, every family torn apart, every person shot trying to cross — all confirmed the message that communism was a system people fled from, not one they chose.</p>',terms:[{t:'shoot-to-kill orders',d:'East German border guards were authorised to shoot anyone attempting to cross the Wall. Over 140 people were killed trying to escape between 1961 and 1989.'},{t:'Iron Curtain',d:'Churchill\'s 1946 metaphor for the ideological divide across Europe. The Berlin Wall made the metaphor physical — it was literally an iron-and-concrete curtain.'}]},
+  {type:'end'}
+];
+
+var pos=0,answers={},tickerRevealed=false,overnightStep=0,escapeSel=null,escapeDone=false,recallDone=false,timer=null;
+var totalScreens=SEQ.length;
+
+// Recall data
+var RECALL_ITEMS=[
+  {q:'What triggered the Berlin Blockade in 1948?',o:['The construction of the Berlin Wall','The introduction of the Deutsche Mark in Western zones','A Soviet military invasion of West Berlin','An American nuclear weapons test in Germany'],c:1},
+  {q:'How did the West respond to the Blockade?',o:['They abandoned West Berlin and withdrew','They sent military convoys to force the roads open','They supplied the city entirely by air for 11 months','They negotiated directly with Stalin and made concessions'],c:2},
+  {q:'What was a direct consequence of the Berlin Blockade?',o:['Germany was reunified under Western control','Germany was formally split into FDR (West) and GDR (East) and NATO was formed','The Soviet Union gained control of all Berlin','The United Nations took over administration of Berlin'],c:1}
+];
+var recIdx=0,recAnswers=[];
+
+function render(){clearInterval(timer);window.scrollTo({top:0,behavior:'auto'});var d=SEQ[pos];if(!d){pos=SEQ.length-1;d=SEQ[pos];}var m={intro:rIntro,recall:rRecall,content:rContent,ticker:rTicker,overnight:rOvernight,escape:rEscape,stats_wall:rStatsWall,source:rSource,mcq:rMCQ,end:rEnd};(m[d.type]||function(){})();renderHUD();}
+
+function renderHUD(){var lv=LVLS[lvl],nxt=LVLS[lvl+1];var pct=nxt?Math.min(100,((xp-lv.xp)/(nxt.xp-lv.xp))*100):100;var sk=streak,skCl=sk>=5?'fire':sk>=3?'hot':'';var skTxt=sk>=3?'🔥'.repeat(Math.min(sk,5))+' '+sk:sk>0?'🔥 '+sk:'';hudEl.innerHTML='<div class="hud"><div class="hud-inner"><div style="display:flex;align-items:center;"><span class="hud-rank">'+lv.name+'</span><div class="hud-xp-wrap"><div class="hud-xp-bar" style="width:'+pct+'%"></div></div></div><div class="hud-right">'+(skTxt?'<span class="hud-streak '+skCl+'">'+skTxt+'</span>':'')+' <span class="hud-xp">'+xp+' XP</span></div></div></div>';}
+function addXP(n){xp+=n;var nl=0;for(var i=LVLS.length-1;i>=0;i--){if(xp>=LVLS[i].xp){nl=i;break;}}if(nl>lvl)lvl=nl;var el=document.createElement('div');el.className='xp-pop';el.textContent='+'+n+' XP';document.body.appendChild(el);setTimeout(function(){el.remove();},1100);if(lvl>lvlShown){lvlShown=lvl;var lv=LVLS[lvl];var o=document.createElement('div');o.className='lvl-up';o.innerHTML='<div style="text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--dim);">CLEARANCE UPGRADED</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2.5rem;color:var(--acc);margin:.3rem 0;">'+lv.name+'</div><button class="btn-p" onclick="this.closest(\'.lvl-up\').remove()">Continue</button></div>';document.body.appendChild(o);}renderHUD();}
+function dots(){var h='<div class="prog">';for(var i=0;i<totalScreens-1;i++)h+='<div class="prog-dot '+(i<pos?'done':i===pos?'active':'up')+'"></div>';return h+'</div>';}
+function nav(can){return '<div class="nav-row">'+(pos>0?'<button class="btn-s" onclick="pos--;render();">← Back</button>':'<span></span>')+'<button class="btn-p" onclick="pos++;render();" '+(can?'':'disabled')+'>Continue →</button></div>';}
+function toggleTerm(id){var el=document.getElementById(id);if(!el)return;var p=el.parentNode;if(p)p.querySelectorAll('.term-def.vis').forEach(function(e){if(e!==el)e.classList.remove('vis');});el.classList.toggle('vis');}
+function renderTerms(terms,prefix){var h='<div class="terms-label">👇 Tap any term for its definition</div><div class="terms-wrap">';terms.forEach(function(t,i){h+='<span class="term-tag" onclick="toggleTerm(\''+prefix+'_'+i+'\')">'+t.t+'</span>';});h+='</div>';terms.forEach(function(t,i){h+='<div class="term-def" id="'+prefix+'_'+i+'"><strong>'+t.t+':</strong> '+t.d+'</div>';});return h;}
+
+// === INTRO ===
+function rIntro(){
+  app.innerHTML='<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 0;">'+
+    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem;">THE WIRE · BERLIN CRISES · PART 2 OF 3</div>'+
+    '<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(2.8rem,8vw,4rem);color:var(--white);line-height:1.1;margin-bottom:1.2rem;">The Wall</div>'+
+    '<div style="font-size:1.15rem;color:var(--mid);max-width:480px;margin:0 auto;line-height:1.8;">The Blockade failed. People kept leaving. 2 million of them. So one night, without warning, they sealed the city shut.</div>'+
+    '<div style="margin-top:2.5rem;"><button class="btn-p" onclick="pos++;render();" style="padding:1rem 3rem;font-size:1.1rem;">Enter the briefing →</button></div></div>';
+}
+
+// === RECALL ===
+function rRecall(){
+  if(recIdx>=RECALL_ITEMS.length){recallDone=true;}
+  if(recallDone){
+    var c=recAnswers.filter(function(a){return a.ok;}).length;
+    var h=dots()+'<div class="card"><div class="sec-label">RECALL COMPLETE</div><p style="font-size:1.05rem;"><strong>'+c+'/'+RECALL_ITEMS.length+'</strong> correct.</p></div>';
+    h+='<div class="card"><div class="sec-label">QUICK RECAP FROM PART 1</div><p style="font-size:1rem;margin-bottom:.5rem;"><strong>Berlin\'s geography</strong> — West Berlin was an island of capitalism deep inside Soviet-controlled East Germany.</p><p style="font-size:1rem;margin-bottom:.5rem;"><strong>The Blockade (1948–49)</strong> — Stalin cut all supply routes. The West responded with an airlift: 270,000 flights over 11 months.</p><p style="font-size:1rem;"><strong>Consequences</strong> — Germany split into FDR and GDR. NATO formed. The West won the propaganda war.</p></div>';
+    h+=nav(true);app.innerHTML=h;return;
+  }
+  var q=RECALL_ITEMS[recIdx],a=recAnswers[recIdx];
+  var LL=['A','B','C','D'];
+  var h=dots()+'<div style="padding-top:.5rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);text-align:center;margin-bottom:.6rem;">RECALL · '+(recIdx+1)+'/'+RECALL_ITEMS.length+'</div>';
+  h+='<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:1.1rem;color:var(--white);text-align:center;padding:.5rem;line-height:1.5;margin-bottom:.8rem;">'+q.q+'</div>';
+  if(!a){
+    q.o.forEach(function(o,i){var sel=answers['rec_tmp']===i?' sel':'';h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="answers[\'rec_tmp\']='+i+';render();">'+o+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="recSub()" '+(answers['rec_tmp']===undefined?'disabled':'')+'>Submit</button></div>';
+  } else {
+    q.o.forEach(function(o,i){var cl='mcq-opt lk';if(i===q.c)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';});
+    h+='<div style="text-align:center;margin-top:.8rem;"><button class="btn-p" onclick="recIdx++;delete answers[\'rec_tmp\'];render();">Next →</button></div>';
+  }
+  h+='</div>';app.innerHTML=h;
+}
+function recSub(){var sel=answers['rec_tmp'];if(sel===undefined)return;var q=RECALL_ITEMS[recIdx],ok=sel===q.c;recAnswers[recIdx]={sel:sel,ok:ok};delete answers['rec_tmp'];if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(5);}else{streak=0;}render();}
+
+// === CONTENT ===
+function rContent(){var d=SEQ[pos];var h=dots()+'<div class="sec-label">'+d.label+'</div><div class="card">'+d.body+'</div>';if(d.terms)h+=renderTerms(d.terms,'t'+pos);h+=nav(true);app.innerHTML=h;}
+
+// === TICKER ===
+function rTicker(){
+  var data=[{y:'1949',n:130000,max:400000},{y:'1950',n:197000,max:400000},{y:'1951',n:165000,max:400000},{y:'1952',n:182000,max:400000},{y:'1953',n:331000,max:400000},{y:'1954',n:184000,max:400000},{y:'1955',n:252000,max:400000},{y:'1956',n:279000,max:400000},{y:'1957',n:261000,max:400000},{y:'1958',n:204000,max:400000},{y:'1959',n:144000,max:400000},{y:'1960',n:199000,max:400000}];
+  var total=0;data.forEach(function(d){total+=d.n;});
+  var h=dots()+'<div class="sec-label" style="color:var(--red);">⚠ DEFECTIONS FROM EAST GERMANY · 1949–1960</div>';
+  h+='<div class="ticker">';
+  data.forEach(function(d){
+    var pct=Math.round((d.n/d.max)*100);
+    h+='<div class="tick-row"><span class="tick-year">'+d.y+'</span><div class="tick-bar-bg"><div class="tick-bar" style="width:'+pct+'%"></div></div><span class="tick-num">'+d.n.toLocaleString()+'</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card" style="border-left:3px solid var(--red);"><p style="font-size:1.1rem;"><strong>Total: over '+Math.round(total/100000)/10+' million people</strong> left East Germany in just twelve years. These weren\'t random citizens — they were disproportionately young, educated, and skilled. Doctors. Engineers. Teachers. The people any country needs most.</p><p style="font-size:1.1rem;">East Germany wasn\'t just losing a propaganda war. It was <strong>bleeding to death</strong>.</p></div>';
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === OVERNIGHT ===
+function rOvernight(){
+  var steps=[
+    {time:'SAT 12 AUG',text:'Ulbricht signs the order to close the border. <strong>Nobody outside the inner circle knows.</strong>'},
+    {time:'MIDNIGHT',text:'East German soldiers and police begin unrolling <strong>barbed wire</strong> along the entire border between East and West Berlin. Streets are torn up.'},
+    {time:'2:00 AM',text:'All <strong>S-Bahn and U-Bahn lines</strong> crossing the border are shut down. Telephone lines between East and West are cut.'},
+    {time:'DAWN',text:'Berliners wake up to find their city <strong>cut in two</strong>. Families separated. Workers unable to reach their jobs. Streets they walked yesterday now blocked by wire and armed guards.'},
+    {time:'DAYS LATER',text:'The barbed wire is replaced with <strong>concrete blocks</strong>. Then a permanent wall. Then guard towers. Then a <strong>"death strip"</strong> — a no-man\'s-land with tripwires, floodlights, and soldiers with shoot-to-kill orders.'}
+  ];
+  var h=dots()+'<div class="sec-label" style="color:var(--red);">⚠ 13 AUGUST 1961 · ONE NIGHT</div>';
+  steps.forEach(function(s,i){
+    var vis=i<=overnightStep?' vis':'';
+    h+='<div class="tl-step'+vis+'"><div class="tl-time">'+s.time+'</div><div class="tl-body">'+s.text+'</div></div>';
+  });
+  if(overnightStep<steps.length-1){
+    h+='<div style="text-align:center;margin-top:1rem;"><button class="btn-p" onclick="overnightStep++;render();">What happened next →</button></div>';
+  } else {h+=nav(true);}
+  app.innerHTML=h;
+}
+
+// === ESCAPE ===
+function rEscape(){
+  var h=dots()+'<div class="escape"><div class="escape-label">YOU ARE AN EAST BERLINER · 14 AUGUST 1961</div>';
+  h+='<div class="escape-scenario">You wake up to find the border sealed. Your sister lives in West Berlin. You were supposed to visit her today. Armed guards line the new barbed wire fence. You have heard rumours it will become a permanent wall. What do you do?</div>';
+  var opts=[
+    {text:'Try to cross now, while it\'s still barbed wire — before the concrete goes up. Risk being shot or arrested.',outcome:'Some people did exactly this in the first days. <strong>In the chaos of the first weeks, thousands managed to escape</strong> — climbing through windows of border buildings, swimming canals, sprinting through gaps. But the window closed fast. Within days, the wire became concrete.'},
+    {text:'Stay and hope the situation is temporary. Surely the world won\'t allow this to stand.',outcome:'This is what most people chose. <strong>The Wall stood for 28 years.</strong> The world condemned it — but nobody tore it down. Your sister would become someone you might never see again. Families were separated for decades.'},
+    {text:'Join others in protesting against the Wall. Demand it be taken down.',outcome:'There were protests — but Soviet tanks had crushed the 1953 uprising. <strong>The regime would not tolerate dissent.</strong> Protesters risked imprisonment or worse. Unlike in the West, there was no free press, no independent courts, no protection.'},
+    {text:'Start planning a long-term escape — a tunnel, a hidden compartment in a car, a hot air balloon.',outcome:'Over the next 28 years, <strong>over 5,000 East Germans successfully escaped</strong> — through tunnels, in car boots, by swimming, even in a home-made hot air balloon. But <strong>over 140 people were killed trying</strong>. The courage required was extraordinary. The consequences of failure were fatal.'}
+  ];
+  if(!escapeDone){
+    opts.forEach(function(o,i){h+='<button class="escape-opt'+(escapeSel===i?' sel':'')+'" onclick="escapeSel='+i+';render();">'+o.text+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="escSubmit()" '+(escapeSel===null?'disabled':'')+'>See what happened →</button></div>';
+  } else {
+    opts.forEach(function(o,i){h+='<button class="escape-opt lk'+(escapeSel===i?' sel':'')+'">'+o.text+'</button>';});
+    h+='<div class="escape-reveal">'+opts[escapeSel].outcome+'</div>';
+  }
+  h+='</div>'+nav(escapeDone);app.innerHTML=h;
+}
+function escSubmit(){escapeDone=true;addXP(10);render();}
+
+// === STATS WALL ===
+function rStatsWall(){
+  var h=dots()+'<div class="sec-label">THE WALL IN NUMBERS</div>';
+  h+='<div class="stat-row"><div class="stat"><div class="stat-num neutral">28</div><div class="stat-label">Years Standing</div></div><div class="stat"><div class="stat-num ok">5,000+</div><div class="stat-label">Escaped</div></div><div class="stat"><div class="stat-num warn">140+</div><div class="stat-label">Killed Trying</div></div></div>';
+  h+='<div class="stat-row"><div class="stat"><div class="stat-num neutral">155km</div><div class="stat-label">Total Length</div></div><div class="stat"><div class="stat-num neutral">302</div><div class="stat-label">Guard Towers</div></div><div class="stat"><div class="stat-num neutral">20</div><div class="stat-label">Bunkers</div></div></div>';
+  h+='<div class="card" style="margin-top:1rem;"><p>The Wall was not just a barrier. It was a <strong>system of control</strong>: concrete walls, barbed wire, guard towers, dog runs, tripwires, floodlights, and a cleared "death strip" where anyone could be shot on sight. It was the most heavily fortified border in the world — not against a foreign enemy, but against <strong>its own citizens</strong>.</p></div>';
+  h+=nav(true);app.innerHTML=h;
+}
+
+// === SOURCE ===
+function rSource(){
+  var d=SEQ[pos];var srcAns=answers['src_'+d.id]||{qIdx:0,qAns:{},tipsShown:{}};answers['src_'+d.id]=srcAns;
+  var qi=srcAns.qIdx,q=d.qs[qi],a=srcAns.qAns[qi];
+  var tipKey=q.level.indexOf('EXTRACT')>=0?'EXTRACT':q.level.indexOf('INTERPRET')>=0?'INTERPRET':q.level.indexOf('EVALUATE')>=0?'EVALUATE':q.level.indexOf('COMPARE')>=0?'COMPARE':null;
+  if(tipKey&&!srcAns.tipsShown[qi]&&!a){
+    srcAns.tipsShown[qi]=true;
+    app.innerHTML=dots()+'<div class="skill-popup"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin-bottom:.5rem;">SOURCE SKILL · '+tipKey+'</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:1.15rem;color:var(--white);margin-bottom:.8rem;">How to approach this question</div><div style="font-size:1.05rem;line-height:1.8;color:var(--light);">'+SOURCE_TIPS[tipKey]+'</div><div style="text-align:center;margin-top:1.2rem;"><button class="btn-p" onclick="render();">Got it — show me the source →</button></div></div>';
+    return;
+  }
+  var h=dots()+'<div class="source"><div class="source-attr">'+d.attr+'</div><div class="source-text">'+d.text+'</div></div>';
+  h+='<div class="card" style="margin-top:.5rem;"><div class="mcq-badge" style="background:var(--yellow-bg);color:var(--yellow);">'+q.level+'</div><div class="mcq-q">'+q.q+'</div>';
+  var LL=['A','B','C','D'];
+  if(!a){
+    q.o.forEach(function(o,i){var sel=answers['src_tmp_'+d.id]===i?' sel':'';h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="srcSel(\''+d.id+'\','+i+')">'+o+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="srcSub(\''+d.id+'\')" '+(answers['src_tmp_'+d.id]===undefined?'disabled':'')+'>Submit</button></div>';
+  } else {
+    q.o.forEach(function(o,i){var cl='mcq-opt lk';if(i===q.c)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';});
+    h+='<div class="mcq-fb'+(a.ok?'':' wrong')+'">'+q.fb+'</div>';if(q.tip)h+='<div class="mcq-tip">'+q.tip+'</div>';
+    if(qi<d.qs.length-1)h+='<div style="text-align:center;margin-top:.8rem;"><button class="btn-p" onclick="srcNext(\''+d.id+'\')">Next question on this source →</button></div>';
+  }
+  h+='</div>';h+=nav(qi>=d.qs.length-1&&!!a);app.innerHTML=h;
+}
+function srcSel(id,i){answers['src_tmp_'+id]=i;render();}
+function srcSub(id){var sel=answers['src_tmp_'+id];if(sel===undefined)return;var d=SEQ[pos],srcAns=answers['src_'+id],q=d.qs[srcAns.qIdx],ok=sel===q.c;srcAns.qAns[srcAns.qIdx]={sel:sel,ok:ok};delete answers['src_tmp_'+id];if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(q.level.indexOf('EVALUATE')>=0?20:15);}else{streak=0;}render();}
+function srcNext(id){answers['src_'+id].qIdx++;render();}
+
+// === MCQ ===
+function rMCQ(){
+  var d=SEQ[pos],a=answers[pos];var h=dots()+'<div class="card"><div class="mcq-badge '+d.badge+'">'+d.badge.toUpperCase()+' · '+d.time+'S</div>';
+  if(d.time&&!a)h+='<div class="mcq-timer"><div class="mcq-timer-bg"><div class="mcq-timer-bar ok" id="mBar" style="width:100%"></div></div><span class="mcq-timer-num" id="mNum">'+d.time+'s</span></div>';
+  h+='<div class="mcq-q">'+d.question+'</div>';var LL=['A','B','C','D'];
+  if(!a){d.options.forEach(function(o,i){var sel=answers['tmp_'+pos]===i?' sel':'';h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="answers[\'tmp_'+pos+'\']='+i+';render();">'+o+'</button>';});h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="mcqSub()" '+(answers['tmp_'+pos]===undefined?'disabled':'')+'>Submit</button></div>';}
+  else{d.options.forEach(function(o,i){var cl='mcq-opt lk';if(i===d.c)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';});h+='<div class="mcq-fb'+(a.ok?'':' wrong')+'">'+(a.timedOut?'⏱ TIME\'S UP. ':'')+d.fb+'</div>';if(d.tip)h+='<div class="mcq-tip">'+d.tip+'</div>';}
+  h+='</div>'+nav(!!a);app.innerHTML=h;
+  if(d.time&&!a){var tl=d.time;timer=setInterval(function(){tl--;var b=document.getElementById('mBar'),n=document.getElementById('mNum');if(b&&n){var p=(tl/d.time)*100;b.style.width=p+'%';b.className='mcq-timer-bar'+(p<25?' crit':p<50?' warn':' ok');n.textContent=tl+'s';}if(tl<=0){clearInterval(timer);answers[pos]={sel:-1,ok:false,timedOut:true};streak=0;render();}},1000);}
+}
+function mcqSub(){var sel=answers['tmp_'+pos];if(sel===undefined)return;clearInterval(timer);var d=SEQ[pos],ok=sel===d.c;answers[pos]={sel:sel,ok:ok,timedOut:false};delete answers['tmp_'+pos];if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(d.badge==='analyse'?20:15);}else{streak=0;}render();}
+
+// === END ===
+function rEnd(){
+  var correct=0,total=0;SEQ.forEach(function(d,i){if(d.type==='mcq'&&answers[i]){total++;if(answers[i].ok)correct++;}});
+  var pct=total>0?Math.round(correct/total*100):0;var lv=LVLS[lvl];
+  var h='<div style="text-align:center;padding-top:2rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;">Part 2 Complete</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2rem;color:var(--white);margin:.3rem 0;">'+lv.name+'</div><div style="font-size:.8rem;color:var(--mid);">'+xp+' XP · Best streak: '+bestStreak+'🔥</div></div>';
+
+  h+='<div style="text-align:left;"><div class="sec-label">WHAT YOU NEED TO KNOW</div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The brain drain:</strong> Over 2 million East Germans defected in the 1950s — disproportionately young, skilled, and educated. The communist state was bleeding to death.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Ulbricht\'s lie:</strong> "Nobody has the intention of building a wall" — June 1961. Two months later, he ordered exactly that. The lie is itself a source: it reveals the government needed to conceal the plan.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>13 August 1961:</strong> The border was sealed overnight. Barbed wire became concrete. Guard towers, death strip, shoot-to-kill orders. Families separated for 28 years.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The Wall as evidence:</strong> A government that must imprison its own people to survive has already lost the argument. The Wall was the most powerful propaganda weapon the West never had to build.</p></div></div>';
+
+  h+='<div style="text-align:center;margin-top:1rem;">';
+  if(pct>=60||total===0){
+    h+='<button class="btn-p" onclick="showTeaser()" style="padding:.9rem 2.5rem;">Finish Part 2 →</button><br>';
+    h+='<button class="btn-s" onclick="restart()" style="margin-top:.8rem;">Try again for a better score</button>';
+  } else {
+    h+='<div class="card" style="text-align:center;border-left:3px solid var(--red);margin-bottom:1rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.65rem;color:var(--red);margin-bottom:.3rem;">CLEARANCE DENIED</div><div style="font-size:.95rem;">You need 60% to proceed. Review and try again.</div></div>';
+    h+='<button class="btn-p" onclick="restart()">Retry Part 2 →</button>';
+  }
+  h+='</div>';app.innerHTML=h;
+}
+
+function showTeaser(){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(18,18,20,.97);z-index:300;display:flex;align-items:center;justify-content:center;animation:fadeIn .4s ease;overflow-y:auto;';
+  o.innerHTML='<div style="max-width:500px;padding:2rem;text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:1rem;">COMING UP IN PART 3</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--white);line-height:1.3;font-style:italic;margin-bottom:1rem;">American and Soviet tanks faced each other across a checkpoint.<br>One wrong move and the Cold War turns hot.</div><div style="font-size:.95rem;color:var(--light);line-height:1.7;margin-bottom:1.5rem;">In Part 3, the Berlin crisis reaches its most dangerous moment. Checkpoint Charlie. Kennedy\'s speech. And what Berlin tells us about the entire Cold War.</div><button class="btn-s" onclick="this.closest(\'div[style]\').remove();restart();">Retry Part 2</button></div>';
+  document.body.appendChild(o);
+}
+
+function restart(){xp=parseInt(params.get('xp'))||0;streak=0;bestStreak=0;lvl=parseInt(params.get('lvl'))||0;lvlShown=lvl;pos=0;answers={};recIdx=0;recAnswers=[];recallDone=false;overnightStep=0;escapeSel=null;escapeDone=false;tickerRevealed=false;render();}
+
+render();
+</script>
+</body>
+</html>
